@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { useLanguage } from '../LanguageContext';
+import { useLocation } from '../i18nRouter';
+import { useLanguage, localizedPath } from '../LanguageContext';
 import seo from '../seo.json';
 
 type RouteSeo = { title: string; description: string };
@@ -26,7 +26,8 @@ export function Seo() {
     const entry = routes[path]?.[lang];
     const known = Boolean(entry);
     const data = entry ?? routes['/'][lang];
-    const url = seo.siteUrl + (known && path !== '/' ? path + '/' : '/');
+    const urlOf = (l: 'FR' | 'EN') => seo.siteUrl + localizedPath(known && path !== '/' ? path + '/' : '/', l);
+    const url = urlOf(lang);
 
     document.title = known ? data.title : `404 — ${seo.siteName}`;
     setMeta('meta[name="description"]', 'name', 'description', data.description);
@@ -44,6 +45,17 @@ export function Seo() {
       document.head.appendChild(link);
     }
     link.href = url;
+
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
+    if (known) {
+      for (const [hreflang, l] of [['fr', 'FR'], ['en', 'EN'], ['x-default', 'EN']] as const) {
+        const alt = document.createElement('link');
+        alt.rel = 'alternate';
+        alt.hreflang = hreflang;
+        alt.href = urlOf(l);
+        document.head.appendChild(alt);
+      }
+    }
   }, [pathname, lang]);
 
   return null;
