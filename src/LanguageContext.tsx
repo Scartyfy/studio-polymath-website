@@ -597,6 +597,21 @@ const translations: Record<Language, Record<string, string>> = {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
+// Première visite : la langue vient des réglages du navigateur (aucune IP envoyée à un tiers).
+// Le premier « fr » ou « en » de la liste l'emporte ; sinon anglais.
+function detectLanguage(): Language {
+  try {
+    for (const pref of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+      const code = pref.toLowerCase().split('-')[0];
+      if (code === 'fr') return 'FR';
+      if (code === 'en') return 'EN';
+    }
+  } catch {
+    // ignore
+  }
+  return 'EN';
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Language>(() => {
     try {
@@ -605,7 +620,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
-    return 'FR';
+    return detectLanguage();
   });
 
   const setLang = (newLang: Language) => {
