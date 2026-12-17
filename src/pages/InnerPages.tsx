@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link } from '../i18nRouter';
 import { Mail, CheckCircle2, AlertCircle, ArrowUpRight, ArrowLeft, ArrowUp, Cpu, ChevronDown, Droplets, FerrisWheel, ShieldCheck } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent } from 'motion/react';
 import { Navigation, Footer } from '../components/Shared';

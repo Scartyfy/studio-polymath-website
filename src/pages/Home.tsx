@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Navigation, Footer, CyberGrid } from '../components/Shared';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link } from '../i18nRouter';
 import { LiquidButton } from '../components/ui/primitives-buttons-liquid';
 import MotionButton from '../components/ui/motion-button';
 import { ArrowUpRight, ArrowDownLeft } from 'lucide-react';

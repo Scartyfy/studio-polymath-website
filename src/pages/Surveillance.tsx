@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '../i18nRouter';
 import { ArrowUpRight } from 'lucide-react';
 import { PageLayout } from './InnerPages';
 import { useLanguage } from '../LanguageContext';

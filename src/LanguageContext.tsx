@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 type Language = 'EN' | 'FR';
 
@@ -597,25 +598,56 @@ const translations: Record<Language, Record<string, string>> = {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Language>(() => {
-    try {
-      const saved = localStorage.getItem('polymath_lang');
-      if (saved === 'FR' || saved === 'EN') return saved;
-    } catch {
-      // ignore
+// L'adresse décide de la langue : /en/… en anglais, tout le reste en français.
+export const languageOfPath = (path: string): Language => (/^\/en(\/|$)/.test(path) ? 'EN' : 'FR');
+export const stripLang = (path: string): string => path.replace(/^\/en(?=\/|$)/, '') || '/';
+export const localizedPath = (path: string, lang: Language): string =>
+  lang === 'EN' ? (path === '/' ? '/en/' : '/en' + path) : path;
+
+// Langue préférée d'après le navigateur (aucune IP envoyée à un tiers).
+// Le premier « fr » ou « en » de la liste l'emporte ; sinon anglais.
+function detectLanguage(): Language {
+  try {
+    for (const pref of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+      const code = pref.toLowerCase().split('-')[0];
+      if (code === 'fr') return 'FR';
+      if (code === 'en') return 'EN';
     }
-    return 'FR';
-  });
+  } catch {
+    // ignore
+  }
+  return 'EN';
+}
+
+// À l'arrivée sur une adresse française, envoie vers /en/… qui préfère l'anglais.
+// Le choix fait avec le bouton passe avant le navigateur. Les robots d'indexation ne sont
+// pas redirigés : ils naviguent en anglais et n'indexeraient plus les pages françaises.
+export function redirectToPreferredLanguage(): void {
+  const { pathname, search, hash } = window.location;
+  if (languageOfPath(pathname) === 'EN') return;
+  if (/bot|crawl|spider|slurp|lighthouse|inspectiontool/i.test(navigator.userAgent)) return;
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem('polymath_lang');
+  } catch {
+    // ignore
+  }
+  const wanted = saved === 'FR' || saved === 'EN' ? saved : detectLanguage();
+  if (wanted === 'EN') window.history.replaceState(null, '', localizedPath(pathname, 'EN') + search + hash);
+}
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+  const lang = languageOfPath(pathname);
 
   const setLang = (newLang: Language) => {
-    setLangState(newLang);
     try {
       localStorage.setItem('polymath_lang', newLang);
-      document.documentElement.lang = newLang.toLowerCase();
     } catch {
       // ignore
     }
+    navigate({ pathname: localizedPath(stripLang(pathname), newLang), search, hash }, { replace: true });
   };
 
   React.useEffect(() => {

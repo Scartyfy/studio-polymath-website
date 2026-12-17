@@ -1,9 +1,10 @@
 import React, { Component, ErrorInfo, ReactNode, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Link, useLocation } from './i18nRouter';
 import { Home } from './pages/Home';
 import { Manifest, Team, Contact, Projects } from './pages/InnerPages';
 import { Surveillance } from './pages/Surveillance';
-import { LanguageProvider } from './LanguageContext';
+import { LanguageProvider, localizedPath } from './LanguageContext';
 import { IntroScreen } from './components/IntroScreen';
 import { Seo } from './components/Seo';
 
@@ -101,25 +102,31 @@ function ScrollToTop() {
   return null;
 }
 
+const PAGES: [string, ReactNode][] = [
+  ['/', <Home />],
+  ['/manifest', <Manifest />],
+  ['/team', <Team />],
+  ['/projects', <Projects />],
+  ['/contact', <Contact />],
+  ['/robot-de-surveillance', <Surveillance />],
+];
+
 export default function App() {
   return (
     <ErrorBoundary>
-      <LanguageProvider>
-        <IntroScreen />
-        <BrowserRouter>
+      <BrowserRouter>
+        <LanguageProvider>
+          <IntroScreen />
           <ScrollToTop />
           <Seo />
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/manifest" element={<Manifest />} />
-            <Route path="/team" element={<Team />} />
-            <Route path="/projects" element={<Projects />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/robot-de-surveillance" element={<Surveillance />} />
+            {(['FR', 'EN'] as const).flatMap((lang) =>
+              PAGES.map(([path, page]) => <Route key={lang + path} path={localizedPath(path, lang)} element={page} />),
+            )}
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </BrowserRouter>
-      </LanguageProvider>
+        </LanguageProvider>
+      </BrowserRouter>
     </ErrorBoundary>
   );
 }

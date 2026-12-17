@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from '../i18nRouter';
 import { ExpandableActionBar } from './ui/expandable-action-bar';
 import { BookOpen, Cpu, Fingerprint, Mail, Home as HomeIcon, Globe, Layers, X } from 'lucide-react';
 import { useLanguage } from '../LanguageContext';
