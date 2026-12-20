@@ -64,6 +64,26 @@ export function Manifest() {
   );
 }
 
+export function Legal() {
+  const { t } = useLanguage();
+  const blocks = ['editor', 'ip', 'data', 'cookies'] as const;
+  return (
+    <PageLayout title={t('page.legal.title')}>
+      <div className="w-full flex flex-col items-center justify-center">
+        <article className="max-w-3xl w-full mx-auto space-y-10 text-sm sm:text-base text-white/85 font-light leading-relaxed">
+          {blocks.map((b) => (
+            <section key={b} className="space-y-3">
+              <h2 className="font-mono text-xs sm:text-sm uppercase tracking-[0.2em] text-white font-medium">{t(`legal.${b}.t`)}</h2>
+              <p>{t(`legal.${b}.d`)}</p>
+            </section>
+          ))}
+          <p className="font-mono text-[11px] text-white/40 uppercase tracking-widest pt-6 border-t border-white/15">{t('legal.updated')}</p>
+        </article>
+      </div>
+    </PageLayout>
+  );
+}
+
 export function Team() {
   const { t } = useLanguage();
   
@@ -377,9 +397,9 @@ export function Contact() {
 }
 
 const STATUS_ITEMS = [
-  { k: 's2', st: 'done' },
-  { k: 's6', st: 'done' },
   { k: 's3', st: 'done' },
+  { k: 's2', st: 'doing' },
+  { k: 's6', st: 'doing' },
   { k: 's4', st: 'doing' },
   { k: 's5', st: 'next' },
 ] as const;

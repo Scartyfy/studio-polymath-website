@@ -292,7 +292,7 @@ export function Footer() {
       <div className="relative z-10 text-right text-white/60 text-[10px] sm:text-xs font-mono uppercase tracking-widest leading-relaxed pointer-events-auto">
         <span>{t('footer.rights')}</span>
         <span className="mx-2 text-white/30">•</span>
-        <span className="cursor-pointer hover:text-white transition-colors" onClick={() => navigate('/manifest')}>{t('footer.legal')}</span>
+        <span className="cursor-pointer hover:text-white transition-colors" onClick={() => navigate('/mentions-legales')}>{t('footer.legal')}</span>
       </div>
     </footer>
   );
