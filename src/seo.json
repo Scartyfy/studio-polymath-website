@@ -122,6 +122,20 @@
           }
         ]
       }
+    },
+    "/mentions-legales": {
+      "EN": {
+        "title": "Legal notice — Polymath Studio",
+        "description": "Legal notice of the Polymath Studio website: publisher, hosting, intellectual property and personal data.",
+        "h1": "Legal notice",
+        "text": "Publisher, hosting, intellectual property and personal data of the Polymath Studio website."
+      },
+      "FR": {
+        "title": "Mentions légales — Polymath Studio",
+        "description": "Mentions légales du site Polymath Studio : éditeur, hébergement, propriété intellectuelle et données personnelles.",
+        "h1": "Mentions légales",
+        "text": "Éditeur, hébergement, propriété intellectuelle et données personnelles du site Polymath Studio."
+      }
     }
   }
 }

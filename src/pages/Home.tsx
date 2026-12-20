@@ -366,7 +366,7 @@ export function Home() {
               {/* Copyrights and Legal Mentions (Bottom Right of Footer) */}
               <div className="absolute bottom-3 sm:bottom-4 right-4 sm:right-8 text-right text-white/50 text-[10px] md:text-xs font-mono uppercase tracking-widest leading-relaxed pointer-events-auto">
                 <span>{t('footer.rights')}</span><br />
-                <span className="cursor-pointer hover:text-white transition-colors" onClick={() => navigate('/manifest')}>{t('footer.legal')}</span>
+                <span className="cursor-pointer hover:text-white transition-colors" onClick={() => navigate('/mentions-legales')}>{t('footer.legal')}</span>
               </div>
             </div>
           </div>
