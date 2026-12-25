@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent }
 import { Navigation, Footer } from '../components/Shared';
 import { useLanguage } from '../LanguageContext';
 import { LiquidButton } from '../components/ui/primitives-buttons-liquid';
+import { InvestorRequestModal } from '../components/InvestorRequest';
 
 export function PageLayout({ 
   title, 
@@ -381,7 +382,10 @@ const STATUS_ITEMS = [
   { k: 's6', st: 'done' },
   { k: 's3', st: 'done' },
   { k: 's4', st: 'doing' },
-  { k: 's5', st: 'next' },
+  { k: 's5', st: 'doing' },
+  { k: 's7', st: 'doing' },
+  { k: 's8', st: 'next' },
+  { k: 's9', st: 'next' },
 ] as const;
 
 /* Frise d'avancement : une barre se remplit au scroll et allume les points un à un */
@@ -583,6 +587,7 @@ function MobotixEcosystem({ t }: { t: (k: string) => string }) {
 }
 
 export function Projects() {
+  const [invOpen, setInvOpen] = useState(false);
   const { t, lang } = useLanguage();
   const navigate = useNavigate();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -621,6 +626,7 @@ export function Projects() {
 
   return (
     <PageLayout bgElement={videoBackground}>
+      <InvestorRequestModal open={invOpen} onClose={() => setInvOpen(false)} />
       <div className="w-full max-w-5xl mx-auto py-2 sm:py-4 space-y-16 sm:space-y-24">
         {/* Project Header - Full viewport height so photo 1 only appears on scroll */}
         <div className="min-h-[80vh] sm:min-h-[86vh] flex flex-col justify-center pb-8 sm:pb-12">
@@ -656,6 +662,22 @@ export function Projects() {
                 );
               })()}
             </p>
+          </div>
+
+          {/* Accès rapide : investisseurs (mis en avant) + clients */}
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-8">
+            <button
+              onClick={() => setInvOpen(true)}
+              className="inline-flex items-center justify-center gap-2 bg-white text-black border border-white px-7 py-4 uppercase tracking-[0.15em] text-xs font-medium hover:bg-transparent hover:text-white transition-colors cursor-pointer"
+            >
+              {t('inv.button')} <ArrowUpRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => navigate('/contact')}
+              className="inline-flex items-center justify-center gap-2 bg-black/40 backdrop-blur-sm border border-white/40 text-white px-7 py-4 uppercase tracking-[0.15em] text-xs hover:border-white transition-colors cursor-pointer"
+            >
+              {t('inv.client')}
+            </button>
           </div>
         </div>
 
@@ -798,6 +820,21 @@ export function Projects() {
               <p className="text-sm sm:text-base text-white/70 font-light max-w-2xl">{t('v2.status.sub')}</p>
             </div>
             <StatusTimeline t={t} />
+          </div>
+
+          {/* Bandeau investisseurs */}
+          <div className="border border-white/25 bg-white/[0.04] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="space-y-1.5">
+              <div className="font-mono text-[11px] text-white/50 uppercase tracking-[0.2em]">{t('inv.badge')}</div>
+              <p className="text-lg sm:text-xl font-light text-white">{t('inv.band.title')}</p>
+              <p className="text-xs sm:text-sm text-white/60 font-light">{t('inv.band.desc')}</p>
+            </div>
+            <button
+              onClick={() => setInvOpen(true)}
+              className="shrink-0 inline-flex items-center justify-center gap-2 bg-white text-black border border-white px-7 py-4 uppercase tracking-[0.15em] text-xs font-medium hover:bg-transparent hover:text-white transition-colors cursor-pointer"
+            >
+              {t('inv.title')} <ArrowUpRight className="w-4 h-4" />
+            </button>
           </div>
 
           {/* Partenaire Mobotix + écosystème */}
@@ -1051,6 +1088,12 @@ export function Projects() {
           >
             {t('projects.cta.button')} <ArrowUpRight className="w-4 h-4" />
           </LiquidButton>
+          <button
+            onClick={() => setInvOpen(true)}
+            className="mt-5 text-xs sm:text-sm text-white/70 hover:text-white underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors cursor-pointer"
+          >
+            {t('inv.button')}
+          </button>
         </div>
       </div>
     </PageLayout>
