@@ -586,6 +586,42 @@ function MobotixEcosystem({ t }: { t: (k: string) => string }) {
   );
 }
 
+/* Indication discrète en bas à droite : il faut défiler pour découvrir la suite. Disparaît dès qu'on défile. */
+function ScrollCue({ label }: { label: string }) {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY < 60);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.button
+          type="button"
+          onClick={() => window.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' })}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 8 }}
+          transition={{ duration: 0.6, delay: 0.8 }}
+          aria-label={label}
+          className="fixed bottom-6 right-6 sm:bottom-10 sm:right-10 z-40 flex items-center gap-4 text-white/70 hover:text-white transition-colors cursor-pointer"
+        >
+          <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.3em]">{label}</span>
+          <span className="relative block w-px h-14 bg-white/20 overflow-hidden">
+            <motion.span
+              className="absolute left-0 top-0 w-px h-5 bg-white"
+              animate={{ y: [-20, 56] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          </span>
+        </motion.button>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function Projects() {
   const [invOpen, setInvOpen] = useState(false);
   const { t, lang } = useLanguage();
@@ -627,6 +663,7 @@ export function Projects() {
   return (
     <PageLayout bgElement={videoBackground}>
       <InvestorRequestModal open={invOpen} onClose={() => setInvOpen(false)} />
+      <ScrollCue label={t('projects.scroll.discover')} />
       <div className="w-full max-w-5xl mx-auto py-2 sm:py-4 space-y-16 sm:space-y-24">
         {/* Project Header - Full viewport height so photo 1 only appears on scroll */}
         <div className="min-h-[80vh] sm:min-h-[86vh] flex flex-col justify-center pb-8 sm:pb-12">
