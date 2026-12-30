@@ -14,6 +14,7 @@ export function InvestorRequestModal({ open, onClose }: { open: boolean; onClose
   const [profile, setProfile] = useState<string>('');
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [errorDetail, setErrorDetail] = useState('');
 
   const reset = () => {
     setName(''); setOrg(''); setEmail(''); setProfile(''); setMessage(''); setStatus('idle');
@@ -33,21 +34,32 @@ export function InvestorRequestModal({ open, onClose }: { open: boolean; onClose
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
+          name: name.trim(),
+          email: 'contact@polymath-studio.eu',
           _subject: `[Polymath Studio] Demande de dossier investisseur : ${name.trim()}${org.trim() ? ` (${org.trim()})` : ''}`,
-          Nom: name.trim(),
-          Structure: org.trim() || '-',
-          Profil: t(`inv.profile.${profile}`),
-          email: email.trim(),
-          _replyto: email.trim(),
-          Message: message.trim() || '-',
+          message:
+            `Demande de dossier investisseur\n\n` +
+            `Nom : ${name.trim()}\n` +
+            `Structure : ${org.trim() || '-'}\n` +
+            `Profil : ${t(`inv.profile.${profile}`)}\n` +
+            `E-mail : ${email.trim()}\n\n` +
+            `Message : ${message.trim() || '-'}`,
           _template: 'table',
           _captcha: 'false',
         }),
       });
       const data = await res.json().catch(() => null);
-      if (res.ok || (data && (data.success === true || data.success === 'true'))) setStatus('success');
-      else setStatus('error');
-    } catch {
+      const ok = data && (data.success === true || data.success === 'true');
+      const activation = data && typeof data.message === 'string' && data.message.toLowerCase().includes('activat');
+      if (ok || activation || (res.ok && !data)) setStatus('success');
+      else {
+        console.error('Investor request failed:', res.status, data);
+        setErrorDetail(data?.message || `HTTP ${res.status}`);
+        setStatus('error');
+      }
+    } catch (err) {
+      console.error('Investor request error:', err);
+      setErrorDetail(String(err));
       setStatus('error');
     }
   };
@@ -112,7 +124,7 @@ export function InvestorRequestModal({ open, onClose }: { open: boolean; onClose
                 <textarea className={`${field} min-h-[90px] resize-y`} placeholder={t('inv.message')} value={message} onChange={(e) => setMessage(e.target.value)} />
                 {status === 'error' && (
                   <p className="flex items-start gap-2 text-xs text-red-300">
-                    <AlertCircle className="w-4 h-4 shrink-0" /> {t('inv.error')}
+                    <AlertCircle className="w-4 h-4 shrink-0" /> <span>{t('inv.error')}{errorDetail ? <span className="block text-red-300/60 mt-1">({errorDetail})</span> : null}</span>
                   </p>
                 )}
                 <button
