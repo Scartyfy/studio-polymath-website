@@ -6,7 +6,25 @@ import { useLanguage } from '../LanguageContext';
 /* Demande du dossier investisseur : envoie un e-mail à l'équipe, qui transmet le deck selon le profil. */
 const PROFILES = ['angel', 'vc', 'corporate', 'public', 'other'] as const;
 
-export function InvestorRequestModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+/* Repli si la requête AJAX est bloquée (extension, réseau) : envoi classique du formulaire, puis retour sur le site. */
+function submitClassic(fields: Record<string, string>) {
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = 'https://formsubmit.co/studiopolymath.contact@gmail.com';
+  form.style.display = 'none';
+  const all = { ...fields, _next: `${window.location.origin}${window.location.pathname}?dossier=envoye` };
+  Object.entries(all).forEach(([k, v]) => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = k;
+    input.value = v;
+    form.appendChild(input);
+  });
+  document.body.appendChild(form);
+  form.submit();
+}
+
+export function InvestorRequestModal({ open, onClose, onReopen }: { open: boolean; onClose: () => void; onReopen?: () => void }) {
   const { t } = useLanguage();
   const [name, setName] = useState('');
   const [org, setOrg] = useState('');
@@ -15,6 +33,19 @@ export function InvestorRequestModal({ open, onClose }: { open: boolean; onClose
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorDetail, setErrorDetail] = useState('');
+
+  // Retour après un envoi classique : on affiche la confirmation.
+  React.useEffect(() => {
+    if (open) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('dossier') === 'envoye') {
+      setStatus('success');
+      onReopen?.();
+      params.delete('dossier');
+      const q = params.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${q ? `?${q}` : ''}${window.location.hash}`);
+    }
+  }, []);
 
   const reset = () => {
     setName(''); setOrg(''); setEmail(''); setProfile(''); setMessage(''); setStatus('idle');
@@ -29,24 +60,25 @@ export function InvestorRequestModal({ open, onClose }: { open: boolean; onClose
     e.preventDefault();
     if (!name.trim() || !email.trim() || !profile) return;
     setStatus('submitting');
+    const fields: Record<string, string> = {
+      name: name.trim(),
+      email: 'contact@polymath-studio.eu',
+      _subject: `[Polymath Studio] Demande de dossier investisseur : ${name.trim()}${org.trim() ? ` (${org.trim()})` : ''}`,
+      message:
+        `Demande de dossier investisseur\n\n` +
+        `Nom : ${name.trim()}\n` +
+        `Structure : ${org.trim() || '-'}\n` +
+        `Profil : ${t(`inv.profile.${profile}`)}\n` +
+        `E-mail : ${email.trim()}\n\n` +
+        `Message : ${message.trim() || '-'}`,
+      _template: 'table',
+      _captcha: 'false',
+    };
     try {
       const res = await fetch('https://formsubmit.co/ajax/studiopolymath.contact@gmail.com', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: 'contact@polymath-studio.eu',
-          _subject: `[Polymath Studio] Demande de dossier investisseur : ${name.trim()}${org.trim() ? ` (${org.trim()})` : ''}`,
-          message:
-            `Demande de dossier investisseur\n\n` +
-            `Nom : ${name.trim()}\n` +
-            `Structure : ${org.trim() || '-'}\n` +
-            `Profil : ${t(`inv.profile.${profile}`)}\n` +
-            `E-mail : ${email.trim()}\n\n` +
-            `Message : ${message.trim() || '-'}`,
-          _template: 'table',
-          _captcha: 'false',
-        }),
+        body: JSON.stringify(fields),
       });
       const data = await res.json().catch(() => null);
       const ok = data && (data.success === true || data.success === 'true');
@@ -58,9 +90,9 @@ export function InvestorRequestModal({ open, onClose }: { open: boolean; onClose
         setStatus('error');
       }
     } catch (err) {
-      console.error('Investor request error:', err);
-      setErrorDetail(String(err));
-      setStatus('error');
+      // Requête bloquée par le navigateur ou le réseau : on bascule sur l'envoi classique.
+      console.warn('Investor request: AJAX blocked, falling back to classic submit', err);
+      submitClassic(fields);
     }
   };
 

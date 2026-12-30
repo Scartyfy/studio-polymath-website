@@ -662,7 +662,7 @@ export function Projects() {
 
   return (
     <PageLayout bgElement={videoBackground}>
-      <InvestorRequestModal open={invOpen} onClose={() => setInvOpen(false)} />
+      <InvestorRequestModal open={invOpen} onClose={() => setInvOpen(false)} onReopen={() => setInvOpen(true)} />
       <ScrollCue label={t('projects.scroll.discover')} />
       <div className="w-full max-w-5xl mx-auto py-2 sm:py-4 space-y-16 sm:space-y-24">
         {/* Project Header - Full viewport height so photo 1 only appears on scroll */}
